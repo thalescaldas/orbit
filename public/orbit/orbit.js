@@ -6,6 +6,7 @@ const repeats = { none: "Não repetir", daily: "Diariamente", weekly: "Semanalme
 const suggested = ["Casa", "Estudos", "Saúde", "Projetos"];
 const $ = (selector) => document.querySelector(selector);
 const editor = $("#editor");
+const headerDate = new Intl.DateTimeFormat("pt-BR", { day: "numeric", month: "long" });
 const formatDate = new Intl.DateTimeFormat("pt-BR", { dateStyle: "short" });
 const weekdayNames = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
 const weekdayShort = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
@@ -356,7 +357,7 @@ function summary(today) {
 function render() {
   const today = dayKey();
   displayedDay = today;
-  const stamp = today.split("-").reverse().join(".") + " · semana " + isoWeek(today);
+  const stamp = headerDate.format(dateFrom(today)) + " · semana " + isoWeek(today);
   $("#date").textContent = (view === "today" ? "Hoje · " : labels[view] + " · ") + stamp;
   $("#heading").textContent = view === "today" ? longDay(today) : labels[view];
   $("#summary").innerHTML = summary(today);
@@ -559,7 +560,7 @@ $("#backup").addEventListener("change", async (event) => {
     if (file.size > 5_000_000) throw new Error("Arquivo muito grande");
     const data = JSON.parse(await file.text());
     if (!validBackup(data)) throw new Error("Backup inválido");
-    if (confirm("Restaurar este backup e substituir os dados atuais do Orbit neste navegador?")) {
+    if (confirm("Restaurar este backup e substituir os dados atuais de iméra neste navegador?")) {
       areaFilter = "all";
       change((next) => Object.assign(next, data), "Backup restaurado", true);
     }
@@ -594,7 +595,7 @@ function reflectTheme() {
   themeToggle.setAttribute("aria-pressed", String(dark));
   themeToggle.title = dark ? "Ativar modo claro" : "Ativar modo escuro";
   themeToggle.setAttribute("aria-label", dark ? "Modo claro" : "Modo escuro");
-  const color = dark ? "#121816" : "#f3f6f4";
+  const color = dark ? "#131626" : "#F5F6FA";
   $('meta[name="theme-color"]').setAttribute("content", color);
 }
 themeToggle.addEventListener("click", () => {
@@ -614,6 +615,6 @@ reflectTheme();
 render();
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("/orbit/sw.js", { scope: "/orbit" }).catch((error) => {
-    console.warn("Orbit offline:", error);
+    console.warn("iméra offline:", error);
   });
 }

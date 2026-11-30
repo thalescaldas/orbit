@@ -1,19 +1,16 @@
 {
   "id": "/orbit",
-  "name": "Orbit — Astromelya",
-  "short_name": "Orbit",
+  "name": "iméra — Astromelya",
+  "short_name": "iméra",
+  "description": "Organize suas tarefas, acompanhe suas metas e ganhe XP.",
   "lang": "pt-BR",
   "start_url": "/orbit",
   "scope": "/orbit",
   "display": "standalone",
-  "background_color": "#eef4f2",
-  "theme_color": "#eef4f2",
+  "background_color": "#F5F6FA",
+  "theme_color": "#F5F6FA",
   "icons": [
-    {
-      "src": "/orbit/icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any"
-    }
+    { "src": "/orbit/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/orbit/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
   ]
 }

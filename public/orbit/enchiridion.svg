@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="322 252 608 748" width="608" height="748">
+<title>Enchiridion</title>
+<g stroke="#1b1d2b" stroke-linejoin="round" stroke-linecap="round">
+<rect x="333" y="287" width="588" height="683" rx="62" fill="#c27d45" stroke-width="11"/>
+<path d="M408 292v673" fill="none" stroke-width="7"/>
+<rect x="336" y="458" width="44" height="66" fill="#cf8c50" stroke-width="7"/>
+<rect x="336" y="728" width="44" height="66" fill="#cf8c50" stroke-width="7"/>
+<g id="cantos" stroke-width="8">
+<path d="M445 330H548Q563 330 560 346Q552 372 522 374Q499 377 497 402Q494 446 470 455H445Q430 455 430 440V345Q430 330 445 330Z" fill="#4c4f5f"/>
+<path d="M445 815H474Q482 860 520 874Q560 882 570 902V912Q570 925 555 925H445Q430 925 430 910V830Q430 815 445 815Z" fill="#4c4f5f"/>
+<path d="M478 815H560V866L520 902L478 866Z" fill="#8e8f9c"/>
+<path d="M520 815V900" fill="none" stroke="#6d6f7d" stroke-width="5"/>
+</g>
+<use href="#cantos" transform="matrix(-1 0 0 1 1308 0)"/>
+<circle cx="620" cy="620" r="180" fill="none" stroke-width="6"/>
+<path d="M625 495L655 530V702H595V530Z" fill="#d6d8e2" stroke-width="8"/>
+<path d="M625 503L651 532V698H625Z" fill="#a7a9b7" stroke="none"/>
+<path d="M565 732Q542 706 570 703H686Q714 706 691 732" fill="none" stroke-width="26"/>
+<path d="M565 732Q542 706 570 703H686Q714 706 691 732" fill="none" stroke="#4c4f5f" stroke-width="12"/>
+<path d="M628 715V782" stroke-width="24"/>
+<path d="M628 718V780" stroke="#4c4f5f" stroke-width="10"/>
+<circle cx="628" cy="805" r="26" fill="#8e8f9c" stroke-width="8"/>
+<path d="M550 485L580 515L550 545L520 515Z" fill="#f2cf1d" stroke-width="7"/>
+<circle cx="705" cy="518" r="27" fill="#5bd8f0" stroke-width="7"/>
+<circle cx="497" cy="612" r="27" fill="#f0349a" stroke-width="7"/>
+<path d="M745 583L777 615L745 647L713 615Z" fill="#1fb33f" stroke-width="7"/>
+<rect x="788" y="263" width="62" height="727" rx="10" fill="#1b1d2b" stroke="none"/>
+</g>
+</svg>
