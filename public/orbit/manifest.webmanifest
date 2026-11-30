@@ -1,18 +1,15 @@
 {
   "id": "/orbit",
-  "name": "Pauta",
-  "short_name": "Pauta",
-  "description": "Organize suas tarefas, acompanhe suas metas e ganhe XP.",
+  "name": "Orbit — Astromelya",
+  "short_name": "Orbit",
   "lang": "pt-BR",
   "start_url": "/orbit",
   "scope": "/orbit",
   "display": "standalone",
   "background_color": "#F5F6FA",
-  "theme_color": "#454BD6",
+  "theme_color": "#F5F6FA",
   "icons": [
-    { "src": "/orbit/pauta-app.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
-    { "src": "/orbit/pauta-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "/orbit/pauta-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "/orbit/pauta-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    { "src": "/orbit/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/orbit/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
   ]
 }

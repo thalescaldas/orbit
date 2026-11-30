@@ -1,7 +1,8 @@
 @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Manrope:wght@300;400;500;600;700;800&display=swap');
 
-/* Pauta · agenda editorial. Referência: cabeçalho e tipografia do Astromelya.
-   Os nomes --sage* e --petrol vêm do tema anterior; hoje guardam o índigo da Pauta. */
+/* Orbit · agenda editorial. Referência: cabeçalho e tipografia do Astromelya.
+   Os nomes --sage* e --petrol vêm do tema anterior; hoje guardam o índigo.
+   --petrol é o índigo para texto e linhas; --accent-fill, o índigo de preenchimento. */
 
 /* Tema claro: fundo #F5F6FA, texto #171B32, destaque #454BD6 */
 :root{
@@ -11,6 +12,7 @@
   --line:#DCDFEA;--line-strong:#BBC0D4;--rule:#171B32;--control:#8288A6;
   --sage:#9DA2EE;--sage-soft:#E8E9FB;--sage-ink:#2E338F;
   --petrol:#454BD6;--on-petrol:#FFFFFF;
+  --accent-fill:#454BD6;--on-accent-fill:#FFFFFF;
   --amber:#8A4B00;--amber-bg:#FBEFD8;--amber-line:#DFA448;
   --shadow:0 24px 60px -24px rgb(23 27 50 / .38),0 2px 8px rgb(23 27 50 / .08);
   --backdrop:rgb(23 27 50 / .42);
@@ -21,14 +23,15 @@
   --fast:180ms;
   font:16px/1.45 var(--sans);
 }
-/* Tema escuro: fundo #131626, superfícies #1C2136, destaque #A9B2FF */
+/* Tema escuro: fundo #131626, superfícies #1C2136, destaque índigo (#454BD6 em preenchimentos, #7F86FF em texto) */
 :root[data-theme="dark"]{
   color-scheme:dark;
   --bg:#131626;--paper:#1C2136;--raised:#1C2136;
   --text:#E8EAF6;--muted:#AEB3CF;--faint:#8F95B5;
   --line:#2A3050;--line-strong:#3D4468;--rule:#AEB3CF;--control:#646C94;
-  --sage:#7C85E6;--sage-soft:#262C4D;--sage-ink:#C9CEFF;
-  --petrol:#A9B2FF;--on-petrol:#131626;
+  --sage:#7C85E6;--sage-soft:#212745;--sage-ink:#C9CEFF;
+  --petrol:#7F86FF;--on-petrol:#131626;
+  --accent-fill:#454BD6;--on-accent-fill:#FFFFFF;
   --amber:#F1B766;--amber-bg:#35270F;--amber-line:#9D702B;
   --shadow:0 28px 70px -20px rgb(0 0 0 / .7),0 2px 10px rgb(0 0 0 / .35);
   --backdrop:rgb(6 8 18 / .66);
@@ -38,8 +41,9 @@
   --bg:#131626;--paper:#1C2136;--raised:#1C2136;
   --text:#E8EAF6;--muted:#AEB3CF;--faint:#8F95B5;
   --line:#2A3050;--line-strong:#3D4468;--rule:#AEB3CF;--control:#646C94;
-  --sage:#7C85E6;--sage-soft:#262C4D;--sage-ink:#C9CEFF;
-  --petrol:#A9B2FF;--on-petrol:#131626;
+  --sage:#7C85E6;--sage-soft:#212745;--sage-ink:#C9CEFF;
+  --petrol:#7F86FF;--on-petrol:#131626;
+  --accent-fill:#454BD6;--on-accent-fill:#FFFFFF;
   --amber:#F1B766;--amber-bg:#35270F;--amber-line:#9D702B;
   --shadow:0 28px 70px -20px rgb(0 0 0 / .7),0 2px 10px rgb(0 0 0 / .35);
   --backdrop:rgb(6 8 18 / .66);
@@ -59,17 +63,18 @@ button{cursor:pointer}
 /* Botões */
 button{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;min-height:40px;padding:.45rem .9rem;border:1px solid var(--control);border-radius:999px;background:transparent;font-weight:600;font-size:.875rem;white-space:nowrap;transition:background-color var(--fast) var(--ease),border-color var(--fast) var(--ease),color var(--fast) var(--ease)}
 button:hover{background:var(--sage-soft);border-color:var(--sage)}
-.primary{background:var(--petrol);border-color:var(--petrol);color:var(--on-petrol);font-weight:700}
-.primary:hover{background:var(--petrol);border-color:var(--petrol);filter:brightness(1.08)}
+.primary{background:var(--accent-fill);border-color:var(--accent-fill);color:var(--on-accent-fill);font-weight:700}
+.primary:hover{background:var(--accent-fill);border-color:var(--accent-fill);filter:brightness(1.1)}
 .link{min-height:34px;padding:.25rem .5rem;border:0;border-radius:.4rem;background:none;color:var(--petrol);font-weight:700;font-size:.8125rem}
 .link:hover{background:var(--sage-soft)}
 
 /* Cabeçalho compacto, como o do Astromelya */
 .orbit-header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:1.5rem;max-width:1440px;margin:auto;padding:.5rem var(--edge);background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 .orbit-header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--line)}
-.brand{display:flex;align-items:center;gap:.55rem;text-decoration:none;color:var(--text)}
-.brand img{width:27px;height:32px}
-.brand b{font-weight:800;font-size:1.375rem;letter-spacing:-.03em}
+.brand{display:flex;align-items:center;gap:.6rem;text-decoration:none;color:var(--text)}
+.brand img{width:26px;height:32px}
+.brand b{font-weight:800;font-size:1.25rem;letter-spacing:-.05em}
+.brand small{font:400 .625rem var(--mono);letter-spacing:.18em;color:var(--faint);padding-top:.2rem}
 .orbit-header nav{display:flex;gap:clamp(.25rem,1.6vw,1.6rem);margin-right:auto}
 .orbit-header nav button{position:relative;min-height:44px;border:0;border-radius:0;background:none;padding:.75rem .25rem;font:400 .75rem var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
 .orbit-header nav button:hover{color:var(--text);background:none}
@@ -119,8 +124,8 @@ h1:focus{outline:none}
 .check svg{width:12px;height:12px;opacity:0;transform:scale(.6);transition:opacity var(--fast) var(--ease),transform var(--fast) var(--ease)}
 .check:hover{background:var(--bg);border-color:var(--petrol)}
 .check:hover svg{opacity:.4;transform:none;color:var(--petrol)}
-.check[aria-pressed="true"]{background:var(--petrol);border-color:var(--petrol)}
-.check[aria-pressed="true"] svg{opacity:1;transform:none;color:var(--on-petrol)}
+.check[aria-pressed="true"]{background:var(--accent-fill);border-color:var(--petrol)}
+.check[aria-pressed="true"] svg{opacity:1;transform:none;color:var(--on-accent-fill)}
 .check::after{content:"";position:absolute;inset:-11px}
 .done h3{color:var(--faint);text-decoration:line-through;text-decoration-thickness:1px}
 
@@ -160,7 +165,7 @@ progress::-moz-progress-bar{background:var(--petrol)}
 .xp{font:500 .8125rem var(--mono);color:var(--petrol);padding-top:.15rem}
 .chips{display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.85rem}
 .chips button{min-height:36px;font-size:.8125rem}
-.chips [aria-pressed="true"]{background:var(--petrol);border-color:var(--petrol);color:var(--on-petrol)}
+.chips [aria-pressed="true"]{background:var(--accent-fill);border-color:var(--petrol);color:var(--on-accent-fill)}
 .panel>.meta{margin-top:1rem}
 #content>.panel:only-child,#content>.panel.alert+.panel{margin-top:1.5rem}
 
@@ -224,7 +229,7 @@ input[name=title]{font-weight:600;font-size:1.0625rem}
 }
 /* Celular */
 @media (max-width:640px){
-  .portfolio,.long{display:none}
+  .brand small,.portfolio,.long{display:none}
   .orbit-header nav button{letter-spacing:.1em;font-size:.6875rem;padding:.7rem .15rem}
   .top{flex-direction:column;align-items:stretch}
   .top .primary{align-self:flex-end}

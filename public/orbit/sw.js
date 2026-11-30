@@ -1,5 +1,5 @@
 const cacheName = "astromelya-orbit-v7";
-const shell = ["/orbit", "/orbit/orbit.css", "/orbit/orbit.js", "/orbit/icon.svg", "/orbit/pauta-mark.svg", "/orbit/manifest.webmanifest"];
+const shell = ["/orbit", "/orbit/orbit.css", "/orbit/orbit.js", "/orbit/icon.svg", "/orbit/enchiridion.svg", "/orbit/manifest.webmanifest"];
 const assets = new Set(shell);
 
 self.addEventListener("install", (event) => {
