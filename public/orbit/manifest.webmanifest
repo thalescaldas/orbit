@@ -1,0 +1,19 @@
+{
+  "id": "/orbit",
+  "name": "Orbit — Astromelya",
+  "short_name": "Orbit",
+  "lang": "pt-BR",
+  "start_url": "/orbit",
+  "scope": "/orbit",
+  "display": "standalone",
+  "background_color": "#eef4f2",
+  "theme_color": "#eef4f2",
+  "icons": [
+    {
+      "src": "/orbit/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
