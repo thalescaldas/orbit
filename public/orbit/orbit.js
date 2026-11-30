@@ -7,7 +7,10 @@ const suggested = ["Casa", "Estudos", "Saúde", "Projetos"];
 const $ = (selector) => document.querySelector(selector);
 const editor = $("#editor");
 const formatDate = new Intl.DateTimeFormat("pt-BR", { dateStyle: "short" });
-const titleDate = new Intl.DateTimeFormat("pt-BR", { weekday: "long", day: "numeric", month: "long" });
+const weekdayNames = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
+const weekdayShort = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
+const monthShort = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
+const monthLong = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
 const dayKey = (date = new Date()) => [date.getFullYear(), date.getMonth() + 1, date.getDate()]
   .map((part, index) => String(part).padStart(index === 0 ? 4 : 2, "0")).join("-");
 const dateFrom = (key) => new Date(key + "T12:00:00");
@@ -17,6 +20,22 @@ const shiftDay = (key, days) => {
   return dayKey(date);
 };
 const displayDay = (key) => formatDate.format(dateFrom(key));
+const shortDay = (key) => {
+  const date = dateFrom(key);
+  return weekdayShort[date.getDay()] + " " + date.getDate() + " " + monthShort[date.getMonth()];
+};
+const longDay = (key) => {
+  const date = dateFrom(key);
+  return weekdayNames[date.getDay()] + ", " + date.getDate() + " de " + monthLong[date.getMonth()];
+};
+const isoWeek = (key) => {
+  const date = dateFrom(key);
+  date.setDate(date.getDate() + 3 - ((date.getDay() + 6) % 7));
+  const first = new Date(date.getFullYear(), 0, 4, 12);
+  return 1 + Math.round(((date - first) / 864e5 - 3 + ((first.getDay() + 6) % 7)) / 7);
+};
+const plural = (count, one, many) => count + " " + (count === 1 ? one : many);
+const CHECK = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6.3 4.8 9 10 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const id = () => crypto.randomUUID();
 const escape = (value) => String(value).replace(/[&<>"']/g, (char) => ({
   "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
@@ -118,8 +137,8 @@ function action(label, name, key = "", classes = "", aria = "") {
   return `<button type="button" class="${classes}" data-action="${name}" data-key="${escape(key)}"${aria ? ' aria-label="' + escape(aria) + '"' : ""}>${escape(label)}</button>`;
 }
 
-function panel(title, body, controls = "") {
-  return `<section class="panel"><div class="section-head"><h2>${escape(title)}</h2>${controls}</div>${body}</section>`;
+function panel(title, body, controls = "", classes = "") {
+  return `<section class="panel ${classes}"><div class="section-head"><h2>${escape(title)}</h2>${controls}</div>${body}</section>`;
 }
 
 function meter(value, target, label) {
@@ -133,22 +152,38 @@ function xpPanel() {
   const xp = totalXP();
   const level = Math.floor(xp / 100) + 1;
   return `<section class="panel xp-panel" aria-label="Seu nível">
-    <div class="xp-heading"><p class="eyebrow">NÍVEL</p><strong>${String(level).padStart(2, "0")}</strong></div>
+    <div class="section-head"><h2>Nível</h2><span class="meta">${xp} XP acumulados</span></div>
+    <div class="xp-heading"><strong>${String(level).padStart(2, "0")}</strong><span class="meta">${100 - (xp % 100)} XP para o nível ${level + 1}</span></div>
     ${meter(xp % 100, 100, "XP até o próximo nível")}
-    <p class="meta">${xp} XP acumulados</p>
   </section>`;
+}
+
+// Rótulos explícitos: a cor sempre acompanha um texto.
+function scheduleTag(task, today, done) {
+  if (task.repeat === "daily") return '<span class="tag">Diária</span>';
+  if (task.repeat === "weekly") return `<span class="tag">Semanal · ${weekdayShort[dateFrom(task.due).getDay()]}</span>`;
+  if (!task.due) return '<span class="tag quiet">Sem prazo</span>';
+  if (!done && task.due < today) return `<span class="tag warn">Atrasada · prazo ${shortDay(task.due)}</span>`;
+  if (task.due === today) return `<span class="tag ${done ? "due" : "warn"}">Prazo hoje</span>`;
+  return `<span class="tag due">Prazo ${shortDay(task.due)}</span>`;
 }
 
 function taskRow(task, today, allowToggle = true) {
   const record = completion(task, today);
   const entry = allowToggle || record?.day <= today ? record : undefined;
   const canComplete = allowToggle && (Boolean(entry) || occursToday(task, today));
-  const due = task.due ? " · " + (task.repeat === "none" ? displayDay(task.due) : repeats[task.repeat]) : "";
+  const check = canComplete
+    ? `<button type="button" class="check" data-action="toggle" data-key="${escape(task.id)}" aria-pressed="${Boolean(entry)}" aria-label="${escape((entry ? "Desfazer " : "Concluir ") + task.title)}" title="${entry ? "Desfazer conclusão" : "Concluir"}">${CHECK}</button>`
+    : '<span class="check-slot" aria-hidden="true"></span>';
+  const tags = [
+    entry ? '<span class="tag done-tag">Concluída</span>' : "",
+    scheduleTag(task, today, Boolean(entry)),
+    task.priority === 2 ? '<span class="tag strong">Prioridade alta</span>' : "",
+  ].join("");
   return `<article class="row ${entry ? "done" : ""}">
-    ${canComplete ? action(entry ? "✓" : "○", "toggle", task.id, "check",
-      (entry ? "Desfazer " : "Concluir ") + task.title) : ""}
-    <div class="detail"><h3>${escape(task.title)}</h3><p class="meta">${escape(areaName(task.area))} · ${priorities[task.priority]}${due} · ${entry?.xp ?? task.xp} XP</p></div>
-    <div class="row-actions">${action("Editar", "task", task.id, "", "Editar " + task.title)}</div>
+    ${check}
+    <div class="detail"><h3>${escape(task.title)}</h3><p class="meta">${tags}<span>${escape(areaName(task.area))}</span>${task.priority === 2 ? "" : `<span>Prioridade ${priorities[task.priority].toLowerCase()}</span>`}<span>${entry?.xp ?? task.xp} XP</span></p></div>
+    <div class="row-actions">${action("Editar", "task", task.id, "link", "Editar " + task.title)}</div>
   </article>`;
 }
 
@@ -156,38 +191,58 @@ function goalsPanel(today, summary) {
   const goals = summary ? state.goals.slice(0, 3) : state.goals;
   const body = goals.map((goal) => {
     const count = goalCount(goal, today);
-    return `<article class="row"><div class="detail"><h3>${escape(goal.title)}</h3>${meter(count, goal.target, count >= goal.target ? "Meta batida" : "Nesta semana")}
-      <p class="meta">${goal.area ? escape(areaName(goal.area)) : "Todas as tarefas"}</p></div>
-      ${summary ? "" : action("Editar", "goal", goal.id, "", "Editar " + goal.title)}</article>`;
+    const met = count >= goal.target;
+    return `<article class="row goal"><div class="detail"><h3>${escape(goal.title)}</h3>${meter(count, goal.target, met ? "Meta batida" : "Nesta semana")}
+      <p class="meta">${met ? '<span class="tag done-tag">Meta batida</span>' : ""}<span>${goal.area ? escape(areaName(goal.area)) : "Todas as tarefas"}</span><span>Semana desde ${shortDay(weekStart(today))}</span></p></div>
+      ${summary ? "" : '<div class="row-actions">' + action("Editar", "goal", goal.id, "link", "Editar " + goal.title) + "</div>"}</article>`;
   }).join("");
   return panel("Metas semanais", body || '<p class="muted">Crie uma meta para acompanhar suas conclusões na semana.</p>',
-    summary && goals.length ? action("Ver metas", "view", "goals") : action("+ Nova meta", "goal"));
+    summary && goals.length ? action("Ver metas", "view", "goals", "link") : action("+ Nova meta", "goal", "", "link"));
+}
+
+function todayTasks(today) {
+  return state.tasks.filter((task) => occursToday(task, today))
+    .filter((task) => !completion(task, today) || completion(task, today).day === today)
+    .sort(sortTasks(today));
+}
+
+const isLate = (task, today) => task.repeat === "none" && task.due && task.due < today;
+
+function group(title, tasks, today) {
+  if (!tasks.length) return "";
+  return `<div class="group"><div class="divider"><span>${title}</span><span>${tasks.length}</span></div>${tasks.map((task) => taskRow(task, today)).join("")}</div>`;
+}
+
+function upcoming(today) {
+  const limit = shiftDay(today, 7);
+  return state.tasks.filter((task) => task.repeat === "none" && task.due > today && task.due <= limit && !completion(task, today))
+    .sort((a, b) => a.due.localeCompare(b.due));
 }
 
 function todayView(today) {
-  const visible = state.tasks.filter((task) => occursToday(task, today))
-    .filter((task) => !completion(task, today) || completion(task, today).day === today)
-    .sort(sortTasks(today));
-  const done = visible.filter((task) => completion(task, today)).length;
+  const visible = todayTasks(today);
+  const agenda = visible.filter((task) => !isLate(task, today));
+  const late = visible.filter((task) => isLate(task, today));
+  const planned = agenda.filter((task) => task.repeat !== "none" || task.due === today);
+  const open = agenda.filter((task) => task.repeat === "none" && !task.due);
   const mission = state.mission?.day === today && visible.find((task) => task.id === state.mission.task);
   const pending = visible.some((task) => !completion(task, today));
-  const renderedTasks = visible.map((task) => taskRow(task, today)).join("");
+  const next = upcoming(today);
+  const list = group("Para hoje", planned, today) + group("Sem prazo", open, today);
   return `<div class="today-layout">
-    <div class="agenda">${panel("Tarefas de hoje", renderedTasks || '<div class="empty"><p class="muted">Sua lista está livre. Adicione uma tarefa para começar.</p></div>',
-      `<small>${done} / ${visible.length} concluídas</small>`)}</div>
-    <aside class="day-progress" aria-label="Missão e progresso">    <section class="panel mission">
-      <div class="orbit-art" aria-hidden="true">
-        <div class="orbit-track orbit-track-outer"><i></i></div>
-        <div class="orbit-track orbit-track-inner"><i></i></div>
-        <div class="orbit-core"></div>
-      </div>
-      <p class="eyebrow">MISSÃO PRINCIPAL</p>
-      <h2>${mission ? escape(mission.title) : "Qual é a missão de hoje?"}</h2>
-      ${mission && completion(mission, today) ? '<p class="muted">Missão concluída</p>' : ""}
-      ${pending || mission ? action(mission ? "Trocar missão" : "Escolher tarefa", "mission")
-        : action(state.tasks.length ? "Criar tarefa" : "Criar primeira tarefa", "task", "", "primary")}
-    </section>
-${xpPanel()}${goalsPanel(today, true)}</aside></div>`;
+    <section class="agenda" aria-label="Agenda de hoje">${list || `<div class="empty"><p class="muted">Sua lista está livre. Adicione uma tarefa para começar.</p>${action(state.tasks.length ? "+ Nova tarefa" : "Criar primeira tarefa", "task", "", "primary")}</div>`}</section>
+    <aside class="day-progress" aria-label="Prazos, missão e progresso">
+      ${late.length ? panel("Atrasadas", late.map((task) => taskRow(task, today)).join(""), `<span class="count">${late.length}</span>`, "rail-late") : ""}
+      ${panel("Próximos prazos", next.map((task) => `<article class="row deadline"><span class="date">${shortDay(task.due)}</span><div class="detail"><h3>${escape(task.title)}</h3><p class="meta"><span class="tag due">Prazo</span><span>${escape(areaName(task.area))}</span></p></div><div class="row-actions">${action("Editar", "task", task.id, "link", "Editar " + task.title)}</div></article>`).join("") ||
+        '<p class="muted">Nenhum prazo nos próximos 7 dias.</p>', `<span class="count">${next.length}</span>`)}
+      <section class="panel mission">
+        <div class="section-head"><h2>Missão principal</h2>${mission && completion(mission, today) ? '<span class="tag done-tag">Concluída</span>' : ""}</div>
+        <p class="mission-title">${mission ? escape(mission.title) : "Qual é a missão de hoje?"}</p>
+        ${pending || mission ? action(mission ? "Trocar missão" : "Escolher tarefa", "mission", "", "link")
+          : action(state.tasks.length ? "Criar tarefa" : "Criar primeira tarefa", "task", "", "link")}
+      </section>
+      ${xpPanel()}${goalsPanel(today, true)}
+    </aside></div>`;
 }
 
 function scheduledOn(task, day) {
@@ -205,19 +260,19 @@ function calendarPanel(tasks, today) {
     cells.push(`<button class="calendar-day" data-action="calendar-day" data-key="${day}"
       aria-label="${displayDay(day)} · ${count} ${count === 1 ? "tarefa" : "tarefas"}"
       aria-pressed="${day === selectedDay}"${day === today ? ' aria-current="date"' : ""}>
-      <span>${Number(day.slice(-2))}</span>${count ? `<small>${count}</small>` : ""}</button>`);
+      <span>${Number(day.slice(-2))}</span>${count ? `<small>${count}<span class="long"> ${count === 1 ? "tarefa" : "tarefas"}</span></small>` : ""}</button>`);
   }
   const daily = tasks.filter((task) => scheduledOn(task, selectedDay)).sort(sortTasks(selectedDay));
   return `<section class="panel calendar">
-    <div class="section-head"><h2>Calendário</h2>${action("Hoje", "calendar-today")}</div>
+    <div class="section-head"><h2>Calendário</h2>${action("Hoje", "calendar-today", "", "link")}</div>
     <div class="section-head calendar-month">
       ${action("‹", "calendar-month", "-1", "", "Mês anterior")}
       <h3 aria-live="polite">${monthLabel.format(dateFrom(first))}</h3>
       ${action("›", "calendar-month", "1", "", "Próximo mês")}
     </div>
-    <div class="calendar-grid">${weekdays.map((day) => `<span class="calendar-weekday">${day}</span>`).join("")}${cells.join("")}</div>
+    <div class="calendar-grid">${weekdays.map((day) => `<span class="calendar-weekday" aria-hidden="true">${day}</span>`).join("")}${cells.join("")}</div>
     <div class="calendar-agenda">
-      <div class="section-head"><h3>${titleDate.format(dateFrom(selectedDay))}</h3>${action("+ Agendar", "schedule")}</div>
+      <div class="section-head"><h3>${longDay(selectedDay)}</h3>${action("+ Agendar", "schedule", "", "link")}</div>
       ${daily.map((task) => taskRow(task, selectedDay, selectedDay === today)).join("") || '<p class="muted">Nenhuma tarefa agendada neste dia.</p>'}
     </div>
   </section>`;
@@ -249,7 +304,7 @@ function areasView(today) {
   const area = state.areas.find((item) => item.id === areaFilter);
   return `<div class="stack">${panel("Organizar por área", '<div class="chips">' + filter + "</div>" +
     (suggestedButtons ? '<p class="meta">Áreas sugeridas</p><div class="chips">' + suggestedButtons + "</div>" : ""),
-      action("+ Nova área", "area") + (area ? action("Editar área", "area", area.id) : ""))}
+      action("+ Nova área", "area", "", "link") + (area ? action("Editar área", "area", area.id, "link") : ""))}
     ${calendarPanel(tasks, today)}
     ${panel(area?.title ?? (areaFilter === "" ? "Tarefas sem área" : "Todas as tarefas"),
       tasks.map((task) => taskRow(task, today)).join("") || '<p class="muted">Nenhuma tarefa aqui ainda.</p>',
@@ -270,27 +325,47 @@ function progressView() {
     ["Semana produtiva", "Conclua cinco tarefas na mesma semana", productiveWeek],
   ];
   const badges = achievements.map(([title, detail, done]) =>
-    `<article class="row"><div class="detail"><h3>${title}</h3><p class="meta">${detail}</p></div><small>${done ? "Conquistada" : "Pendente"}</small></article>`).join("");
+    `<article class="row badge"><div class="detail"><h3>${title}</h3><p class="meta"><span>${detail}</span></p></div><span class="tag ${done ? "done-tag" : "quiet"}">${done ? "Conquistada" : "Pendente"}</span></article>`).join("");
   const entries = history.map((entry) =>
-    `<article class="row"><div class="detail"><h3>${escape(entry.title)}</h3>
-    <p class="meta">${displayDay(entry.day)} · ${escape(areaName(entry.area))}</p></div><span class="meta">+${entry.xp} XP</span></article>`).join("");
+    `<article class="row history"><span class="date">${shortDay(entry.day)}</span><div class="detail"><h3>${escape(entry.title)}</h3>
+    <p class="meta"><span>${escape(areaName(entry.area))}</span></p></div><span class="xp">+${entry.xp} XP</span></article>`).join("");
   return `<div class="dashboard"><div class="stack">${xpPanel()}${panel("Conquistas", badges)}
     ${panel("Backup", '<p class="muted">Seus dados ficam neste navegador.</p><div class="chips">' +
       action("Exportar", "export") + action("Importar", "import") + "</div>")}</div>
     <div class="stack">${panel("Histórico", entries || '<p class="muted">Suas conclusões aparecem aqui.</p>')}</div></div>`;
 }
 
+function summary(today) {
+  if (view === "today") {
+    const visible = todayTasks(today);
+    const done = visible.filter((task) => completion(task, today));
+    const open = visible.filter((task) => !completion(task, today));
+    const late = open.filter((task) => isLate(task, today)).length;
+    const dueToday = open.filter((task) => task.due === today && task.repeat === "none").length;
+    return `<span><b>${plural(open.length, "aberta", "abertas")}</b></span><span><b>${done.length}</b> ${done.length === 1 ? "concluída" : "concluídas"}</span>` +
+      `<span><b>${open.reduce((total, task) => total + task.xp, 0)} XP</b> em jogo</span>` +
+      (dueToday ? `<span class="tag warn">${plural(dueToday, "prazo hoje", "prazos hoje")}</span>` : "") +
+      (late ? `<span class="tag warn">${plural(late, "atrasada", "atrasadas")}</span>` : "");
+  }
+  if (view === "areas") return `<span><b>${plural(state.tasks.length, "tarefa", "tarefas")}</b></span><span><b>${plural(state.areas.length, "área", "áreas")}</b></span><span>Em foco <b>${shortDay(selectedDay)}</b></span>`;
+  if (view === "goals") return `<span><b>${plural(state.goals.length, "meta", "metas")}</b></span><span>Semana desde <b>${shortDay(weekStart(today))}</b></span>`;
+  const xp = totalXP();
+  return `<span>Nível <b>${Math.floor(xp / 100) + 1}</b></span><span><b>${xp} XP</b> acumulados</span><span><b>${plural(state.history.length, "conclusão", "conclusões")}</b></span>`;
+}
+
 function render() {
   const today = dayKey();
   displayedDay = today;
-  $("#date").textContent = titleDate.format(new Date()).toUpperCase();
-  $("#heading").textContent = labels[view];
+  const stamp = today.split("-").reverse().join(".") + " · semana " + isoWeek(today);
+  $("#date").textContent = (view === "today" ? "Hoje · " : labels[view] + " · ") + stamp;
+  $("#heading").textContent = view === "today" ? longDay(today) : labels[view];
+  $("#summary").innerHTML = summary(today);
   document.querySelectorAll("[data-view]").forEach((button) => {
     if (button.dataset.view === view) button.setAttribute("aria-current", "page");
     else button.removeAttribute("aria-current");
   });
   const display = { today: todayView, areas: areasView, goals: (day) => goalsPanel(day, false), progress: progressView };
-  $("#content").innerHTML = (loadError ? '<p class="panel" role="alert">Não foi possível carregar os dados. Você pode restaurar um backup em Progresso.</p>' : "") + display[view](today);
+  $("#content").innerHTML = (loadError ? '<p class="panel alert" role="alert">Não foi possível carregar os dados. Você pode restaurar um backup em Progresso.</p>' : "") + display[view](today);
 }
 
 function select(label, name, options, selected) {
@@ -438,7 +513,7 @@ function showView(name) {
   view = name;
   render();
   $("#content").animate?.([{ opacity: 0, translate: "0 7px" }, { opacity: 1, translate: "none" }],
-    { duration: matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 240, easing: "ease-out" });
+    { duration: matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 200, easing: "cubic-bezier(.22,1,.36,1)" });
   $("#heading").focus();
 }
 
@@ -463,7 +538,7 @@ document.addEventListener("click", (event) => {
     toggle: () => toggle(key),
     remove: () => remove(key),
     view: () => showView(key),
-    filter: () => { areaFilter = key; render(); document.querySelector('[aria-pressed="true"]')?.focus(); },
+    filter: () => { areaFilter = key; render(); document.querySelector('.chips [aria-pressed="true"]')?.focus(); },
     suggest: () => change((next) => {
       if (!next.areas.some((item) => item.title.toLowerCase() === key.toLowerCase())) {
         next.areas.push({ id: id(), title: key });
@@ -518,7 +593,8 @@ function reflectTheme() {
   const dark = selected ? selected === "dark" : systemTheme.matches;
   themeToggle.setAttribute("aria-pressed", String(dark));
   themeToggle.title = dark ? "Ativar modo claro" : "Ativar modo escuro";
-  const color = dark ? "#0e1818" : "#eef4f2";
+  themeToggle.setAttribute("aria-label", dark ? "Modo claro" : "Modo escuro");
+  const color = dark ? "#121816" : "#f3f6f4";
   $('meta[name="theme-color"]').setAttribute("content", color);
 }
 themeToggle.addEventListener("click", () => {
