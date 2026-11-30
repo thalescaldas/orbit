@@ -1,7 +1,8 @@
 {
   "id": "/orbit",
-  "name": "Orbit — Astromelya",
-  "short_name": "Orbit",
+  "name": "iméra — Astromelya",
+  "short_name": "iméra",
+  "description": "Organize suas tarefas, acompanhe suas metas e ganhe XP.",
   "lang": "pt-BR",
   "start_url": "/orbit",
   "scope": "/orbit",

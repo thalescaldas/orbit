@@ -1,4 +1,4 @@
-const cacheName = "astromelya-orbit-v7";
+const cacheName = "astromelya-orbit-v8";
 const shell = ["/orbit", "/orbit/orbit.css", "/orbit/orbit.js", "/orbit/icon.svg", "/orbit/enchiridion.svg", "/orbit/manifest.webmanifest"];
 const assets = new Set(shell);
 
