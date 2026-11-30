@@ -559,7 +559,7 @@ $("#backup").addEventListener("change", async (event) => {
     if (file.size > 5_000_000) throw new Error("Arquivo muito grande");
     const data = JSON.parse(await file.text());
     if (!validBackup(data)) throw new Error("Backup inválido");
-    if (confirm("Restaurar este backup e substituir os dados atuais do Orbit neste navegador?")) {
+    if (confirm("Restaurar este backup e substituir os dados atuais da Pauta neste navegador?")) {
       areaFilter = "all";
       change((next) => Object.assign(next, data), "Backup restaurado", true);
     }
@@ -594,7 +594,7 @@ function reflectTheme() {
   themeToggle.setAttribute("aria-pressed", String(dark));
   themeToggle.title = dark ? "Ativar modo claro" : "Ativar modo escuro";
   themeToggle.setAttribute("aria-label", dark ? "Modo claro" : "Modo escuro");
-  const color = dark ? "#121816" : "#f3f6f4";
+  const color = dark ? "#131626" : "#F5F6FA";
   $('meta[name="theme-color"]').setAttribute("content", color);
 }
 themeToggle.addEventListener("click", () => {
@@ -614,6 +614,6 @@ reflectTheme();
 render();
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("/orbit/sw.js", { scope: "/orbit" }).catch((error) => {
-    console.warn("Orbit offline:", error);
+    console.warn("Pauta offline:", error);
   });
 }
