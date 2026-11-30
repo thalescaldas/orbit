@@ -6,6 +6,7 @@ const repeats = { none: "Não repetir", daily: "Diariamente", weekly: "Semanalme
 const suggested = ["Casa", "Estudos", "Saúde", "Projetos"];
 const $ = (selector) => document.querySelector(selector);
 const editor = $("#editor");
+const headerDate = new Intl.DateTimeFormat("pt-BR", { day: "numeric", month: "long" });
 const formatDate = new Intl.DateTimeFormat("pt-BR", { dateStyle: "short" });
 const weekdayNames = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
 const weekdayShort = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
@@ -356,7 +357,7 @@ function summary(today) {
 function render() {
   const today = dayKey();
   displayedDay = today;
-  const stamp = today.split("-").reverse().join(".") + " · semana " + isoWeek(today);
+  const stamp = headerDate.format(dateFrom(today)) + " · semana " + isoWeek(today);
   $("#date").textContent = (view === "today" ? "Hoje · " : labels[view] + " · ") + stamp;
   $("#heading").textContent = view === "today" ? longDay(today) : labels[view];
   $("#summary").innerHTML = summary(today);
