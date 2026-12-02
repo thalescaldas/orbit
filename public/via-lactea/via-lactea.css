@@ -1,0 +1,46 @@
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Manrope:wght@400;600;700&display=swap');
+
+/* Via Láctea · interface quase invisível sobre o espaço. */
+:root{
+  color-scheme:dark;
+  --bg:#040506;
+  --text:#e9e6df;
+  --muted:#a6a39b;
+  --faint:#77746d;
+  --sage:#8fb3a0;
+  --sans:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
+  --edge:clamp(1rem,2.6vw,2.25rem);
+  --ease:cubic-bezier(.22,1,.36,1);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);overflow:hidden}
+body{color:var(--text);font:15px/1.4 var(--sans);-webkit-font-smoothing:antialiased;user-select:none}
+canvas{position:fixed;inset:0;width:100vw;height:100vh;display:block;outline:none}
+p{margin:0}
+
+.hud{position:fixed;inset:0;pointer-events:none}
+.brand{position:absolute;top:var(--edge);left:var(--edge);font:500 .625rem var(--mono);letter-spacing:.22em;color:var(--faint)}
+.brand span{color:var(--sage)}
+.telemetry{position:absolute;top:var(--edge);right:var(--edge);font:400 .625rem var(--mono);letter-spacing:.16em;color:var(--faint);opacity:0;transition:opacity .8s var(--ease)}
+.telemetry.on{opacity:.9}
+
+kbd{display:inline-flex;align-items:center;justify-content:center;min-width:1.55rem;height:1.55rem;padding:0 .4rem;border:1px solid rgb(233 230 223 / .28);border-radius:.3rem;font:500 .6875rem var(--mono);color:var(--text);background:rgb(255 255 255 / .03)}
+
+.hint{position:absolute;left:var(--edge);bottom:var(--edge);display:flex;flex-wrap:wrap;gap:.5rem 1.2rem;max-width:min(36rem,calc(100vw - 2 * var(--edge)));font:400 .6875rem var(--mono);letter-spacing:.06em;color:var(--muted);opacity:0;transform:translateY(4px);transition:opacity 1.2s var(--ease),transform 1.2s var(--ease)}
+.hint.on{opacity:.85;transform:none}
+.hint span{display:inline-flex;align-items:center;gap:.35rem}
+.hint kbd{min-width:1.3rem;height:1.3rem;font-size:.625rem}
+
+.prompt{position:absolute;left:50%;bottom:calc(var(--edge) + 2.5rem);display:flex;align-items:center;gap:.8rem;transform:translate(-50%,6px);opacity:0;transition:opacity .35s var(--ease),transform .35s var(--ease);max-width:calc(100vw - 2 * var(--edge))}
+.prompt.on{opacity:1;transform:translate(-50%,0)}
+.prompt kbd{min-width:2rem;height:2rem;font-size:.8125rem;border-color:rgb(143 179 160 / .6);color:#dfeee6}
+.prompt p{display:flex;flex-direction:column;gap:.15rem}
+.prompt b{font:600 .875rem var(--sans);letter-spacing:.01em;text-shadow:0 1px 8px rgb(0 0 0 / .8)}
+.prompt small{font:400 .6875rem var(--mono);color:var(--muted);text-shadow:0 1px 8px rgb(0 0 0 / .8)}
+.prompt small[hidden]{display:none}
+
+.place{position:absolute;top:calc(var(--edge) + 2.2rem);left:50%;transform:translateX(-50%);font:400 .6875rem var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--muted);opacity:0;transition:opacity 1.6s var(--ease);white-space:nowrap}
+.place.on{opacity:.9}
+
+@media (prefers-reduced-motion:reduce){.hint,.prompt,.place,.telemetry{transition:none}}
